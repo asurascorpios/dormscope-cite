@@ -2,8 +2,11 @@ create table if not exists schools (
   id text primary key,
   name text not null,
   city text not null,
-  hero_label text
+  hero_label text,
+  is_featured boolean not null default false
 );
+
+alter table schools add column if not exists is_featured boolean not null default false;
 
 create table if not exists halls (
   id text primary key,

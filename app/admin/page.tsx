@@ -6,6 +6,8 @@ const fitsTemplate = `[{"item":"Mini fridge","score":96}]`;
 const floorTemplate = `[{"floor":"Floor 1","plans2D":["Double layout"],"plans3D":["Double walkthrough"]}]`;
 const breakdownTemplate = `{"location":4.5,"quietness":4.0,"social":3.8,"storage":4.1,"cleanliness":4.2}`;
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminPage() {
   const databaseReady = isDatabaseReady();
 
@@ -35,6 +37,7 @@ export default function AdminPage() {
             <label><span>School name</span><input name="name" required placeholder="University of Chicago" /></label>
             <label><span>City</span><input name="city" required placeholder="Chicago, IL" /></label>
             <label><span>Hero label</span><input name="heroLabel" required placeholder="Campus photo / map" /></label>
+            <label className="checkbox-row"><input name="isFeatured" type="checkbox" value="true" /> <span>Feature this school on the homepage</span></label>
             <button className="button primary" type="submit">Save school</button>
           </form>
         </section>

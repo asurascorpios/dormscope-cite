@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     name: String(formData.get('name') ?? '').trim(),
     city: String(formData.get('city') ?? '').trim(),
     hero_label: String(formData.get('heroLabel') ?? '').trim(),
+    is_featured: String(formData.get('isFeatured') ?? '') === 'true',
   };
 
   const { error } = await supabase.from('schools').upsert(payload);

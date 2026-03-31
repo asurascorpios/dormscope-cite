@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { LayoutGrid, Search, School, Building2, Database, Shield } from 'lucide-react';
 import { SchoolCard } from '@/components/SchoolCard';
-import { getSchools, isDatabaseReady } from '@/lib/db';
+import { getFeaturedSchools, isDatabaseReady } from '@/lib/db';
+
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const schools = await getSchools();
-  const reviewTotal = schools.reduce((sum, school) => sum + school.halls.reduce((hallSum, hall) => hallSum + hall.reviewCount, 0), 0);
+  const featuredSchools = await getFeaturedSchools();
+  const reviewTotal = featuredSchools.reduce((sum, school) => sum + school.halls.reduce((hallSum, hall) => hallSum + hall.reviewCount, 0), 0);
   const databaseReady = isDatabaseReady();
 
   return (
@@ -46,9 +48,9 @@ export default async function HomePage() {
       )}
 
       <section className="stats-grid">
-        <div className="stat-card"><span>Schools</span><strong>{schools.length}</strong></div>
-        <div className="stat-card"><span>Dorms</span><strong>{schools.reduce((n, s) => n + s.halls.length, 0)}</strong></div>
-        <div className="stat-card"><span>Reviews</span><strong>{reviewTotal}+</strong></div>
+        <div className="stat-card"><span>Featured schools</span><strong>{featuredSchools.length}</strong></div>
+        <div className="stat-card"><span>Dorms shown</span><strong>{featuredSchools.reduce((n, s) => n + s.halls.length, 0)}</strong></div>
+        <div className="stat-card"><span>Reviews shown</span><strong>{reviewTotal}+</strong></div>
       </section>
 
       <section className="section-stack">
@@ -57,7 +59,7 @@ export default async function HomePage() {
           <Link href="/search" className="text-link">See all</Link>
         </div>
         <div className="grid-cards three">
-          {schools.map((school) => (
+          {featuredSchools.map((school) => (
             <SchoolCard key={school.id} school={school} />
           ))}
         </div>

@@ -1,6 +1,8 @@
 import { getSchools } from '@/lib/db';
 import { SchoolCard } from '@/components/SchoolCard';
 
+export const dynamic = 'force-dynamic';
+
 export default async function SearchPage({
   searchParams,
 }: {

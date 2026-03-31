@@ -6,6 +6,7 @@ type DbSchool = {
   name: string;
   city: string;
   hero_label: string | null;
+  is_featured: boolean | null;
 };
 
 type DbHall = {
@@ -58,6 +59,24 @@ function mapHall(dbHall: DbHall, reviews: Review[] = []): Hall {
   };
 }
 
+function mapSchoolsFromDatabase(dbSchools: DbSchool[], dbHalls: DbHall[] = []): School[] {
+  const hallsBySchool = new Map<string, Hall[]>();
+
+  dbHalls.forEach((hall) => {
+    const current = hallsBySchool.get(hall.school_id) ?? [];
+    current.push(mapHall(hall));
+    hallsBySchool.set(hall.school_id, current);
+  });
+
+  return dbSchools.map((school) => ({
+    id: school.id,
+    name: school.name,
+    city: school.city,
+    heroLabel: school.hero_label ?? 'School image / map',
+    halls: hallsBySchool.get(school.id) ?? [],
+  }));
+}
+
 export async function getSchools(): Promise<School[]> {
   const supabase = getSupabaseAdmin();
   if (!supabase) return demoSchools;
@@ -65,21 +84,41 @@ export async function getSchools(): Promise<School[]> {
   const { data: dbSchools, error: schoolError } = await supabase.from('schools').select('*').order('name');
   if (schoolError || !dbSchools?.length) return demoSchools;
 
-  const { data: dbHalls } = await supabase.from('halls').select('*').order('name');
-  const hallsBySchool = new Map<string, Hall[]>();
-  (dbHalls as DbHall[] | null)?.forEach((hall) => {
-    const current = hallsBySchool.get(hall.school_id) ?? [];
-    current.push(mapHall(hall));
-    hallsBySchool.set(hall.school_id, current);
-  });
+  const { data: dbHalls, error: hallError } = await supabase.from('halls').select('*').order('name');
+  if (hallError) {
+    return mapSchoolsFromDatabase(dbSchools as DbSchool[]);
+  }
 
-  return (dbSchools as DbSchool[]).map((school) => ({
-    id: school.id,
-    name: school.name,
-    city: school.city,
-    heroLabel: school.hero_label ?? 'School image / map',
-    halls: hallsBySchool.get(school.id) ?? [],
-  }));
+  return mapSchoolsFromDatabase(dbSchools as DbSchool[], (dbHalls as DbHall[] | null) ?? []);
+}
+
+export async function getFeaturedSchools(): Promise<School[]> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return demoSchools.slice(0, 3);
+
+  const { data: dbSchools, error: schoolError } = await supabase
+    .from('schools')
+    .select('*')
+    .eq('is_featured', true)
+    .order('name');
+
+  if (schoolError || !dbSchools?.length) {
+    const allSchools = await getSchools();
+    return allSchools.slice(0, 3);
+  }
+
+  const featuredIds = (dbSchools as DbSchool[]).map((school) => school.id);
+  const { data: dbHalls, error: hallError } = await supabase
+    .from('halls')
+    .select('*')
+    .in('school_id', featuredIds)
+    .order('name');
+
+  if (hallError) {
+    return mapSchoolsFromDatabase(dbSchools as DbSchool[]);
+  }
+
+  return mapSchoolsFromDatabase(dbSchools as DbSchool[], (dbHalls as DbHall[] | null) ?? []);
 }
 
 export async function getSchoolById(id: string): Promise<School | undefined> {
